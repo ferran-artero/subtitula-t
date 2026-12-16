@@ -174,6 +174,7 @@ Els detalls i les cites són a [`MODELS.md`](MODELS.md).
   author = {Artero Merino, Ferran},
   title  = {Subtitula't: subtítols automàtics en català al navegador},
   year   = {2026},
+  version = {1.0.0},
   url    = {https://github.com/ferran-artero/subtitula-t}
 }
 ```

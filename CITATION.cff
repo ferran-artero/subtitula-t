@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Si feu servir aquest programari, citeu-lo així. Citeu també els models de MODELS.md."
+title: "Subtitula't: subtítols automàtics en català al navegador"
+type: software
+authors:
+  - family-names: Artero Merino
+    given-names: Ferran
+    email: ferranarteromerino@gmail.com
+version: 1.0.0
+date-released: 2026-12-16
+license: GPL-3.0-or-later
+repository-code: "https://github.com/ferran-artero/subtitula-t"
+url: "https://ferran-artero.github.io/subtitula-t/"
+keywords:
+  - català
+  - valencià
+  - subtítols
+  - reconeixement de la parla
+  - ASR
+  - navegador
+  - ONNX
