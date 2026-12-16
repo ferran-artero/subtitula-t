@@ -18,7 +18,7 @@ Conversió a ONNX del model
 [softcatala/fullstop-catalan-punctuation-prediction](https://huggingface.co/softcatala/fullstop-catalan-punctuation-prediction)
 de **Jordi Mas (Softcatalà)**, preparada per a executar-se **al navegador** amb `onnxruntime-web`.
 Posa els signes de puntuació a un text sense puntuar, com el que dona un reconeixedor de veu. La
-fa servir [subtitols-ca](https://github.com/ferran-artero/subtitols-ca) per als subtítols.
+fa servir [Subtitula't](https://github.com/ferran-artero/subtitula-t) per als subtítols.
 
 *ONNX export of Softcatalà's Catalan punctuation model, for in-browser use with onnxruntime-web.*
 
@@ -32,7 +32,7 @@ fa servir [subtitols-ca](https://github.com/ferran-artero/subtitols-ca) per als 
 
 Entrades: `input_ids` i `attention_mask` (int64, `[1, L]`). Eixida: logits `[1, L, 6]`, un per
 token; l'etiqueta d'una paraula és la del seu primer token i indica el signe que va darrere.
-subtitols-ca la fa servir per finestres de 120 paraules amb 20 de solapament.
+Subtitula't la fa servir per finestres de 120 paraules amb 20 de solapament.
 
 ## Qualitat
 
@@ -48,4 +48,4 @@ i té llicència **MIT**; aquesta conversió en manté la llicència i l'atribuc
 exportat a ONNX i quantitzat a 8 bits.
 
 Conversió: Ferran Artero Merino (beca ValgrAI, VRAIN – Universitat Politècnica de València), per a
-[subtitols-ca](https://github.com/ferran-artero/subtitols-ca).
+[Subtitula't](https://github.com/ferran-artero/subtitula-t).

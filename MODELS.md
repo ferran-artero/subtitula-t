@@ -1,4 +1,4 @@
-# Models que fa servir subtitols-ca
+# Models que fa servir Subtitula't
 
 El codi d'aquest repositori és GPL-3.0 (vegeu `LICENSE` i `NOTICE`). Els models no són
 nostres: cadascun té la seua llicència i els seus autors, que cal citar.

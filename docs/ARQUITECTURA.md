@@ -1,4 +1,4 @@
-# Arquitectura de subtitols-ca
+# Arquitectura de Subtitula't
 
 Com està fet per dins el subtitulador: quines peces té, què fa cada fitxer, com es comuniquen,
 amb quins algorismes i **què s'ha mesurat per decidir cada cosa**. Pensat perquè qualsevol

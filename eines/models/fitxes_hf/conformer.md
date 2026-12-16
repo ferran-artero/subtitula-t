@@ -22,11 +22,11 @@ tags:
 Conversió a ONNX del model de reconeixement de veu
 [projecte-aina/stt_ca-es_conformer_transducer_large](https://huggingface.co/projecte-aina/stt_ca-es_conformer_transducer_large),
 preparada per a executar-se **al navegador** amb `onnxruntime-web` (i també amb `onnxruntime` en
-Python o Node). És el motor de [subtitols-ca](https://github.com/ferran-artero/subtitols-ca), una
+Python o Node). És el motor de [Subtitula't](https://github.com/ferran-artero/subtitula-t), una
 eina oberta que fa subtítols en català dins del navegador.
 
 *ONNX export of the AINA Catalan Conformer-Transducer, for in-browser speech recognition with
-onnxruntime-web. Used by [subtitols-ca](https://github.com/ferran-artero/subtitols-ca).*
+onnxruntime-web. Used by [Subtitula't](https://github.com/ferran-artero/subtitula-t).*
 
 ## Fitxers
 
@@ -53,9 +53,9 @@ onnxruntime-web. Used by [subtitols-ca](https://github.com/ferran-artero/subtito
   passa a la trama següent sense canviar ni l'estat ni l'últim token.
 
 Implementacions completes (espectrograma, descodificació, paraules amb temps):
-[Python](https://github.com/ferran-artero/subtitols-ca/tree/main/eines/motor_ref) i
-[JavaScript](https://github.com/ferran-artero/subtitols-ca/tree/main/web/js/motor). La conversió
-és a [`eines/models`](https://github.com/ferran-artero/subtitols-ca/tree/main/eines/models).
+[Python](https://github.com/ferran-artero/subtitula-t/tree/main/eines/motor_ref) i
+[JavaScript](https://github.com/ferran-artero/subtitula-t/tree/main/web/js/motor). La conversió
+és a [`eines/models`](https://github.com/ferran-artero/subtitula-t/tree/main/eines/models).
 
 ## Qualitat
 
@@ -67,7 +67,7 @@ amb música (2,8 min):
 | NeMo → ONNX float32 | 9,9 % |
 | Encoder `q8w` (aquest) | 9,4 % – 10,2 % segons la descodificació |
 
-Amb el motor complet de subtitols-ca (detecció de veu, rescat de frases perdudes): 9,4 % a les
+Amb el motor complet de Subtitula't (detecció de veu, rescat de frases perdudes): 9,4 % a les
 frases i 7,0 % al vídeo. Al navegador (WASM amb diversos fils) dona exactament el mateix resultat
 que amb `onnxruntime` en Python.
 

@@ -1,13 +1,16 @@
-# subtitols-ca
+<p align="center"><img src="web/img/icona.svg" width="72" alt=""></p>
+<h1 align="center">Subtitula't</h1>
+<p align="center"><b>Subtítols en català, fets al teu navegador.</b><br>
+<a href="https://ferran-artero.github.io/subtitula-t/">ferran-artero.github.io/subtitula-t</a></p>
 
-**Subtítols automàtics en català, dins del teu navegador.** Puja un vídeo o un àudio i obtén
-subtítols SRT/VTT amb puntuació i majúscules, a punt per a Premiere o CapCut. Tot s'executa al
-navegador: el vídeo no ix mai del teu ordinador o mòbil i no cal instal·lar res.
+![La pàgina d'inici de Subtitula't](docs/img/portada.png)
 
-Està pensat per a creadors de contingut en català, amb atenció especial al **valencià** i al
-**balear**.
+Afegeix un vídeo o un àudio, revisa el text i baixa els subtítols SRT/VTT amb puntuació i
+majúscules, a punt per a Premiere, CapCut o el teu editor de vídeo. Tot s'executa al navegador:
+el vídeo no ix mai del teu ordinador o mòbil i no cal instal·lar res.
 
-🌐 **Web:** https://ferran-artero.github.io/subtitols-ca/
+Està pensat per a creadors de contingut en català. Els models s'han triat comparant-los amb
+gravacions en **valencià** i en **balear**.
 
 > **Estat:** en desenvolupament. La web ja transcriu al navegador de cap a cap (reconeixement,
 > puntuació i subtítols) amb el mateix resultat que la versió de referència en Python i a la
@@ -64,12 +67,13 @@ La majoria d'errors que queden són formes dialectals que el model normalitza ("
 ## Estructura del repositori
 
 ```
-subtitols-ca/
+subtitula-t/
 ├── web/                   # la pàgina (és l'única carpeta que es publica a GitHub Pages)
 │   ├── index.html         # pujar → transcriure → previsualitzar, corregir i baixar SRT/VTT/TXT/JSON
 │   ├── coi-serviceworker.js  # capçaleres COOP/COEP perquè el motor puga fer servir tots els nuclis
 │   ├── css/estil.css      # estil (tema clar i fosc, ordinador i mòbil)
-│   ├── fonts/             # Inter (SIL OFL 1.1), servida des del mateix origen
+│   ├── fonts/             # Figtree (SIL OFL 1.1), servida des del mateix origen
+│   ├── img/               # icona de Subtitula't i logos de ValgrAI i VRAIN
 │   └── js/
 │       ├── interficie.js  # tema, arrossegar fitxers, estat de la pàgina i desplegables
 │       ├── transcriu.js   # progrés i comunicació amb el motor
@@ -84,6 +88,7 @@ subtitols-ca/
 │   └── models/            # converteixen i quantitzen els models a ONNX
 ├── proves/                # igualtat JS = Python, mètriques (avalua.py) i banc de proves (banc/)
 ├── docs/ARQUITECTURA.md   # com funciona per dins i què s'ha mesurat per decidir-ho
+├── docs/img/              # captures per al README
 ├── AGENTS.md         # normes per a agents de codi (CLAUDE.md l'importa)
 ├── MODELS.md         # models, autors, llicències i cites
 ├── LICENSE           # GPL-3.0
@@ -141,8 +146,9 @@ Els models convertits també són a Hugging Face (vegeu [`MODELS.md`](MODELS.md)
 - [x] **Fase 5:** segmentació dels subtítols (caràcters per línia, velocitat de lectura, talls
       per frases, perfils per a vídeo horitzontal i vertical, ressaltat de paraules)
 - [ ] **Fase 6:** interfície i editor de la transcripció (fet: disseny per a ordinador i mòbil,
-      tema clar i fosc, arrossegar fitxers, correcció dels subtítols amb cerca i substitueix, i
-      transcripció desada al navegador; falta provar quines marques de ressaltat respecta cada editor)
+      tema clar i fosc, arrossegar fitxers, correcció dels subtítols amb cerca i substitueix,
+      transcripció desada al navegador, nom i identitat visual; falta provar quines marques de
+      ressaltat respecta cada editor)
 - [ ] **Fases 7–9:** robustesa, proves automàtiques i versió 1.0
 - [ ] **Després:** ajust del model amb dades balears i valencianes, i subtítols en temps real
 
@@ -166,11 +172,11 @@ Els detalls i les cites són a [`MODELS.md`](MODELS.md).
 ## Com citar-lo
 
 ```bibtex
-@software{artero_subtitols_ca_2026,
+@software{artero_subtitula_t_2026,
   author = {Artero Merino, Ferran},
-  title  = {subtitols-ca: subtítols automàtics en català al navegador},
+  title  = {Subtitula't: subtítols automàtics en català al navegador},
   year   = {2026},
-  url    = {https://github.com/ferran-artero/subtitols-ca}
+  url    = {https://github.com/ferran-artero/subtitula-t}
 }
 ```
 
@@ -183,3 +189,18 @@ Aquest projecte es desenvolupa amb una beca de recerca de **ValgrAI** a l'instit
 Universitat Politècnica de València. Gràcies al **Projecte AINA** (Barcelona Supercomputing
 Center) pel model de reconeixement de veu, a **Softcatalà** (Jordi Mas) i al **UMUTeam** de la
 Universidad de Murcia pels models de puntuació, i a **Silero** pel detector de veu.
+
+<p>
+  <a href="https://valgrai.eu/"><img src="web/img/valgrai.svg" height="30" alt="ValgrAI"></a>
+  &nbsp;&nbsp;
+  <img src="web/img/vrain.svg" height="30" alt="VRAIN - Valencian Research Institute for Artificial Intelligence">
+</p>
+
+El codi s'ha desenvolupat amb l'ajuda de [Claude](https://claude.ai) (Anthropic) com a assistent de
+programació. Les decisions, les proves i les mesures són de l'autor.
+
+## Contacte
+
+Ferran Artero Merino · [ferranarteromerino@gmail.com](mailto:ferranarteromerino@gmail.com)
+
+Si trobeu un error o teniu una proposta, obriu una *issue* o escriviu-me.

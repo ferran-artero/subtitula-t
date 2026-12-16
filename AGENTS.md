@@ -1,4 +1,4 @@
-# subtitols-ca — guia per a agents de codi (i persones)
+# Subtitula't (repositori `subtitula-t`, abans `subtitols-ca`) — guia per a agents de codi (i persones)
 
 Web estàtica (GitHub Pages) que transcriu vídeo o àudio en català **dins del navegador**
 (onnxruntime-web, models en memòria cau) i genera subtítols SRT/VTT/TXT per a Premiere o CapCut.
@@ -37,6 +37,9 @@ funciona cada peça i què s'ha mesurat per decidir-la. **No tornis a obrir deci
   «afig», «acabe»).
 - Cap text tècnic a la vista (RTF, ms, fils, avisos de segmentació): van a la consola.
 - No es baixen els models (≈ 460 MB) sense que l'usuari premi «Transcriu».
+- Les claus de `localStorage` (`subtitols-ca.*`) i la memòria cau dels models (`subtitols-ca-models-v1`)
+  conserven el nom antic a propòsit: canviar-les faria perdre els ajustos i tornaria a baixar els
+  ≈ 460 MB dels models a tothom.
 - Privacitat: cap fitxer de l'usuari surt del navegador. Res de tercers en temps d'execució excepte
   els models de Hugging Face (revisió fixada).
 

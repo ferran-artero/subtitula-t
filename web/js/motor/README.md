@@ -1,6 +1,6 @@
 # Motor de transcripció (`web/js/motor/`)
 
-El motor de subtitols-ca en JavaScript: àudio a 16 kHz → paraules amb temps, signes i majúscules.
+El motor de Subtitula't en JavaScript: àudio a 16 kHz → paraules amb temps, signes i majúscules.
 És el port, fitxer a fitxer, del motor de referència en Python (`eines/motor_ref/`), i dona el
 mateix resultat (vegeu [`docs/ARQUITECTURA.md`](../../../docs/ARQUITECTURA.md)).
 
