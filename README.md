@@ -63,12 +63,16 @@ El WER és el percentatge de paraules errònies.
 | Prova | Referència | WER | WER amb signes i majúscules | F1 puntuació | F1 majúscules |
 |---|---|---|---|---|---|
 | 38 frases curtes (19 en valencià, 19 en balear) | Transcripció feta a mà | 9,4 % | 13,7 % | 0,77 | 0,91 |
-| 19 vídeos de xarxes socials en valencià i balear (≈ 31 min, 6.000 paraules) | Subtítols dels creadors | 13,9 % | – | – | – |
+| 19 vídeos de xarxes socials en valencià i balear (≈ 31 min, 6.000 paraules) | Subtítols dels creadors, revisats | 14,1 % | 24,7 % | 0,55 | 0,67 |
 
 Els subtítols dels creadors no sempre diuen exactament el que se sent (resumeixen o corregeixen
 formes dialectals), així que el WER dels vídeos sobreestima els errors: la meitat dels vídeos
-queden per sota de l'11,5 %, i els més alts són vídeos d'humor amb música. En un vídeo amb els
+queden per sota del 12,2 %, i els més alts són vídeos d'humor amb música. En un vídeo amb els
 subtítols corregits a mà, les paraules comencen 0,08 s (mediana) després que a la referència.
+
+Als vídeos, la puntuació i les majúscules es comparen amb l'estil de cada creador, que sovint
+escriu en minúscula o sense punt al final de cada subtítol. Per això aquestes tres columnes hi
+surten més baixes que a les frases curtes, on la referència segueix la norma.
 
 **Limitacions conegudes:**
 - El model tendeix a normalitzar formes dialectals («varen» → «van», «idò», «voltros»).
