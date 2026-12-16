@@ -13,6 +13,12 @@ Per a cada trama t (com a molt max_simbols vegades):
     si k és el blank: trama següent (l'últim token i els estats no canvien)
     si no: s'emet k a la trama t, últim = k, estats = estats nous
 Al principi, l'últim token és el blank (inici de seqüència).
+
+Bucles amb penalització. Amb el blank penalitzat (només al rescat), el model de vegades torna a
+preferir el token que acaba d'emetre, o el d'abans, a la mateixa trama i entra en bucle fins a
+max_simbols («és» ×20 en 0,8 s, «▁a i ▁a i…» → «ai ai ai…»). Per això, si la trama té penalització i
+k ja és un dels dos últims tokens emesos en aquesta trama, es passa a la trama següent com si
+hagués guanyat el blank. Sense penalització no s'aplica: la descodificació normal no canvia.
 """
 import json
 from pathlib import Path
@@ -58,6 +64,7 @@ class RNNT:
         ids, trames = [], []
         for t in range(T):
             f = np.ascontiguousarray(enc[:, :, t:t + 1])
+            aqui = []                                  # tokens emesos en aquesta trama
             for _ in range(self.max_simbols):
                 feed = {self.n_dec[0]: f, self.n_dec[1]: np.array([[ultim]], np.int32), self.n_dec[2]: lon,
                         self.n_estats[0]: estats[0], self.n_estats[1]: estats[1]}
@@ -65,10 +72,11 @@ class RNNT:
                 logits = eix[0].reshape(-1).copy()
                 logits[self.blank] -= penal[t]
                 k = int(np.argmax(logits))
-                if k == self.blank:
+                if k == self.blank or (penal[t] > 0 and k in aqui[-2:]):   # blank o bucle
                     break
                 ids.append(k)
                 trames.append(t)
+                aqui.append(k)
                 ultim = k
                 estats = eix[-2:]                      # [logits, llargades, estat1, estat2]
         return ids, trames

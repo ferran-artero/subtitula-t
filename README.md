@@ -45,7 +45,8 @@ vídeo/àudio ─► àudio 16 kHz ─► detecció de veu ─► reconeixement 
    l'instant de cada paraula.
 3. **Rescat de frases perdudes.** Si en un tros queda un forat sense paraules on hi ha veu, el
    tros es torna a reconèixer amb altres paràmetres i amb finestres curtes al voltant del forat.
-   En àudios nets no s'activa mai.
+   En àudios nets no s'activa mai. Si el rescat fa entrar el model en bucle («és és és…») o
+   duplica una paraula en ajuntar dues passades, es descarta la repetició impossible.
 4. **Puntuació i majúscules.** Els signes els posa el model de Softcatalà; les majúscules dels
    noms propis, el de la Universitat de Múrcia.
 5. **Subtítols.** Es talla on menys molesta (signes i pauses, mai darrere d'un article o una
@@ -57,15 +58,17 @@ cada cosa, són a [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 
 ## Qualitat
 
-Mesurada contra transcripcions fetes a mà:
+El WER és el percentatge de paraules errònies.
 
-| Prova | WER | WER amb signes i majúscules | F1 puntuació | F1 majúscules |
-|---|---|---|---|---|
-| 38 frases curtes (19 en valencià, 19 en balear) | 9,4 % | 14,0 % | 0,76 | 0,90 |
-| Vídeo de notícies en balear amb música (2,8 min) | 7,0 % | 11,7 % | 0,78 | 0,91 |
+| Prova | Referència | WER | WER amb signes i majúscules | F1 puntuació | F1 majúscules |
+|---|---|---|---|---|---|
+| 38 frases curtes (19 en valencià, 19 en balear) | Transcripció feta a mà | 9,4 % | 13,7 % | 0,77 | 0,91 |
+| 19 vídeos de xarxes socials en valencià i balear (≈ 31 min, 6.000 paraules) | Subtítols dels creadors | 13,9 % | – | – | – |
 
-Les paraules comencen 0,08 s (mediana) després que a la referència. El WER és el percentatge de
-paraules errònies.
+Els subtítols dels creadors no sempre diuen exactament el que se sent (resumeixen o corregeixen
+formes dialectals), així que el WER dels vídeos sobreestima els errors: la meitat dels vídeos
+queden per sota de l'11,5 %, i els més alts són vídeos d'humor amb música. En un vídeo amb els
+subtítols corregits a mà, les paraules comencen 0,08 s (mediana) després que a la referència.
 
 **Limitacions conegudes:**
 - El model tendeix a normalitzar formes dialectals («varen» → «van», «idò», «voltros»).

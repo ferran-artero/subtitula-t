@@ -9,6 +9,7 @@ import { SEG_FINESTRA, SR } from "./vad.js";
 
 const FORAT = 0.7, VEU_FRAC = 0.75, VEU_LLINDAR = 0.5, PENAL = 2.0, PENAL_MAX = 4.0, MARGE = 0.2;
 const FINESTRES = [1.0, 2.0, 0.5, 3.0];
+const DUPLICAT = 0.06;   // s: dues paraules iguals que comencen més a prop són un duplicat (vegeu motor.py)
 
 const centre = (p) => (p.ini + p.fi) / 2;
 const perIni = (ps) => [...ps].sort((a, b) => a.ini - b.ini);
@@ -26,6 +27,17 @@ export function forats(paraules, ini, fi, probs) {
     let veu = 0;
     for (let i = i0; i < Math.min(i1, probs.length); i++) if (probs[i] >= VEU_LLINDAR) veu++;
     if (veu * SEG_FINESTRA >= VEU_FRAC * FORAT) res.push([roundPy(a, 2), roundPy(b, 2)]);
+  }
+  return res;
+}
+
+/** Descarta les paraules iguals a l'anterior que comencen a menys de DUPLICAT s. */
+export function treuDuplicats(paraules) {
+  const res = [];
+  for (const p of paraules) {
+    const ult = res[res.length - 1];
+    if (ult && p.text === ult.text && p.ini - ult.ini < DUPLICAT) continue;
+    res.push(p);
   }
   return res;
 }
@@ -134,7 +146,8 @@ export class Motor {
     const durada = x.length / SR, t0 = performance.now();
     progres("vad", 0);
     const { trossos, probs } = await this.vad.trossos(x, (f) => progres("vad", f));
-    const resultats = [], paraules = [];
+    const resultats = [];
+    let paraules = [];
     for (let i = 0; i < trossos.length; i++) {
       progres("asr", i / trossos.length, trossos[i]);
       const r = await this.asrTros(x, trossos[i], probs);
@@ -143,6 +156,7 @@ export class Motor {
       resultats.push(r);
     }
     progres("asr", 1);
+    paraules = treuDuplicats(paraules);
     if (this.puntuador && paraules.length) {
       progres("puntuacio", 0);
       const res = await this.puntuador.puntua(paraules.map((p) => p.text));

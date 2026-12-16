@@ -73,7 +73,7 @@ Cada mòdul del motor JS és el port d'un fitxer de Python amb el mateix nom.
 | **`web/js/motor/`** | **El motor, dins del worker** (vegeu [`web/js/motor/README.md`](../web/js/motor/README.md)) |
 | `worker.js` | Punt d'entrada: crea les sessions ONNX i munta el `Motor` |
 | `models.js` | Adreces i revisions, baixada amb progrés, Cache API |
-| `motor.js` | Orquestra VAD → ASR → rescat → puntuació; `forats()`, `ajunta()` |
+| `motor.js` | Orquestra VAD → ASR → rescat → puntuació; `forats()`, `ajunta()`, `treuDuplicats()` |
 | `vad.js` | Silero VAD i tall en trossos |
 | `mel.js` | Espectrograma log-mel amb FFT pròpia |
 | `rnnt.js` | Encoder i bucle de descodificació *greedy* reprenible |
@@ -242,11 +242,12 @@ còpies.
 for (let t = inici; t < T; t++) {
   punts.push({ n: ids.length, ultim, s1, s2 });        // estat a l'inici de la trama: permet reprendre
   const p = Math.fround(pt(t));                        // penalització del blank en aquesta trama
+  let a1 = -1, a2 = -1;                                // els dos últims tokens emesos en aquesta trama
   for (let s = 0; s < this.maxSimbols; s++) {          // com a molt 10 símbols per trama
     const out = await this.dec.run(ent);
     // argmax amb el logit del blank menys p
-    if (k === this.blank) break;                       // trama següent; ni estats ni últim token canvien
-    ids.push(k); trames.push(t); ultim = k; s1 = out[nO1]; s2 = out[nO2];
+    if (k === this.blank || (p > 0 && (k === a1 || k === a2))) break;   // blank o bucle: trama següent
+    ids.push(k); trames.push(t); a2 = a1; a1 = k; ultim = k; s1 = out[nO1]; s2 = out[nO2];
   }
 }
 ```
@@ -255,6 +256,11 @@ for (let t = inici; t < T; t++) {
   el *blank*. Sense model de llengua ni cerca en feix.
 - **`penal`** pot ser un número o un vector amb un valor per trama; es resta al logit del *blank*.
   És el mecanisme del rescat.
+- **Bucles amb penalització:** amb el *blank* penalitzat, el model de vegades torna a preferir el
+  token que acaba d'emetre (o el d'abans) a la mateixa trama i n'emet fins a 10 («és» ×18 en 0,8 s;
+  «▁a i ▁a i…» → «ai ai ai…»). Si la trama té penalització i el token ja és un dels dos últims
+  emesos en aquella trama, es passa a la següent com si hagués guanyat el *blank*. Sense
+  penalització no s'aplica: la descodificació normal no canvia (secció 10.2).
 - **Descodificació reprenible:** la decisió a cada trama només depèn de les anteriors, així que es
   pot continuar des de la trama `t` amb l'estat desat a `punts[t]` i el resultat és idèntic,
   sempre que la penalització no hagi canviat abans de `t` (−7–10 % de crides als vídeos amb música).
@@ -300,6 +306,12 @@ const FINESTRES = [1.0, 2.0, 0.5, 3.0];
 - Penalització només dins del forat: no recupera les paraules soltes del voltant (9,2 %).
 - Al disseny final: **als 38 clips nets no s'activa mai** (text idèntic paraula per paraula); fora
   dels forats no canvia res; si la finestra no troba res, no s'afegeix res.
+
+**Duplicats.** Abans de puntuar, `treuDuplicats()` descarta una paraula igual a l'anterior que
+comença a menys de `DUPLICAT` = 0,06 s: ningú no la pot dir dues vegades tan de pressa. Passa quan
+s'ajunten dues descodificacions del rescat («per per» o «un un» separats 0,04–0,05 s) i en els
+bucles que no hagi aturat `rnnt.js`. Les repeticions reals («no sé res no sé res», quequejos) no es
+toquen, perquè tenen temps normals.
 
 ### 6.7 Puntuació i majúscules (`puntua.js`, `bpe.js`)
 
@@ -507,6 +519,7 @@ La recepta es va validar primer en Python contra NeMo, i el port a JS es va fer 
 | Softcatalà `q8pc` (127 MB) | fp32 (≈ 500 MB) | Mateixa F1 que l'original |
 | Majúscules: int8 oficial de la UMU | La nostra quantització | Ho van demanar; resultat idèntic als 38 clips i al vídeo |
 | Rescat en 3 etapes | Penalització fixa; només dins del forat | Secció 6.6 |
+| Bucles del rescat: regla de dos tokens a `rnnt.js` + `treuDuplicats()` | Filtre de paraules repetides 3–4 vegades; menys símbols per trama; penalització només per al primer token de la trama; només un dels dos | 16 vídeos amb rescat, al PC, WER contra els subtítols de referència: 15,03 % → **14,40 %** (811 → 777 errors). `ib3_formentera` («és» ×18): 23,0 % → 12,8 %. Cap vídeo empitjora i els 38 clips no canvien (no hi ha rescat). Un filtre de paraules repetides esborraria repeticions reals. El filtre sol dona el mateix WER, però la regla atura el bucle on comença. `ASR-CAT/codi/exp_repeticions.py`, 16/12 |
 | Àudio Python: `soundfile` + `soxr` | librosa; tot amb ffmpeg | Idèntic a librosa i més lleuger; amb ffmpeg el WER formatat empitjorava (13,66 → 13,8–14,0 %) |
 | WASM amb tots els nuclis | WebGPU | Exacte i tan ràpid com Python; la WebGPU amb gràfica integrada anava més lenta i al mòbil petava |
 | Mòbil: la meitat dels nuclis | Tots | Galaxy A52s: 8 fils 58 s, **4 fils 30 s**, 2 fils 41 s |

@@ -48,7 +48,7 @@ const r = await motor.transcriu(pcm, (fase, fraccio) => {});  // fase: "vad" | "
 
 | Fitxer | Exporta | Fa |
 |---|---|---|
-| `motor.js` | `Motor`, `forats()`, `ajunta()` | Orquestra VAD → ASR → rescat de frases perdudes → puntuació. `asrTros()` transcriu un sol tros |
+| `motor.js` | `Motor`, `forats()`, `ajunta()`, `treuDuplicats()` | Orquestra VAD → ASR → rescat de frases perdudes → treu duplicats → puntuació. `asrTros()` transcriu un sol tros |
 | `vad.js` | `VAD`, `PARAMS_VAD`, `SR`, `SEG_FINESTRA` | Silero VAD i tall en trossos (≤ `max_tros`) |
 | `mel.js` | `Mel` | Espectrograma log-mel idèntic al de NeMo |
 | `rnnt.js` | `RNNT` | Encoder i descodificació *greedy* reprenible, amb penalització del *blank* |

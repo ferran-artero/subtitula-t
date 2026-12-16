@@ -7,6 +7,9 @@
 //                  -> logits [1, 1, 1, 257] + estats nous
 // Per a cada trama (com a molt max_simbols vegades): k = argmax(logits - penal al blank);
 // si k és el blank, trama següent (sense tocar l'últim token ni els estats); si no, s'emet.
+// Amb penalització (rescat), si k ja és un dels dos últims tokens emesos en aquesta trama, es passa
+// a la trama següent com si hagués guanyat el blank: atura els bucles («és» ×20, «ai ai ai…»).
+// L'explicació és a eines/motor_ref/rnnt.py.
 
 export class RNNT {
   /** enc, dec: ort.InferenceSession; cfg: config.json; peces: línies de tokens.txt. */
@@ -75,6 +78,7 @@ export class RNNT {
       punts.push({ n: ids.length, ultim, s1, s2 });
       ent[nE] = new Tensor("float32", enc.subarray(t * D, (t + 1) * D), [1, D, 1]);
       const p = Math.fround(pt(t));
+      let a1 = -1, a2 = -1;                            // els dos últims tokens emesos en aquesta trama
       for (let s = 0; s < this.maxSimbols; s++) {
         tg[0] = ultim;
         ent[nS1] = s1;
@@ -87,9 +91,10 @@ export class RNNT {
           const v = i === this.blank ? Math.fround(lg[i] - p) : lg[i];
           if (v > millor) { millor = v; k = i; }
         }
-        if (k === this.blank) break;
+        if (k === this.blank || (p > 0 && (k === a1 || k === a2))) break;   // blank o bucle
         ids.push(k);
         trames.push(t);
+        a2 = a1; a1 = k;
         ultim = k;
         s1 = out[nO1];
         s2 = out[nO2];

@@ -47,7 +47,7 @@ salten.
 ### Segmentació dels subtítols (`web/js/subtitols.js`)
 
 ```powershell
-python proves\casos_subtitols.py resultats\proves\motor          # SRT/VTT/TXT de Python, 36 combinacions per fitxer
+python proves\casos_subtitols.py resultats\*.json                # JSON del motor (eines\transcriu.py); SRT/VTT/TXT de Python, 36 combinacions per fitxer
 node proves\subtitols.test.mjs                                   # els compara amb els de JavaScript
 ```
 
@@ -64,6 +64,11 @@ Resultats (4/11/2026): mel, VAD, tokens, rescat i paraules amb temps idèntics a
 àudios. Puntuació: tokenitzador idèntic; majúscules (UMU) idèntiques; els signes (Softcatalà
 `q8pc`, int8 dinàmic) varien una mica entre plataformes, també entre dues instal·lacions de
 Python: 1.970/2.015 paraules iguals i la mateixa qualitat.
+
+Després de la regla de bucles i de `treuDuplicats()` (16/12/2026): tokens dels trossos sense rescat
+94/94 idèntics; motor complet idèntic en els 6 vídeos amb rescat comprovats (Daniel Sancho,
+`prova_raquel_apunt`, `prova_ferran`, `prova_anamfent`, `ib3_formentera` i `tv3humor1`), també on
+la regla s'activa.
 
 ## 2. Qualitat: `avalua.py`
 

@@ -19,6 +19,11 @@ paraules soltes. Un forat és un interval de la zona pròpia d'un tros sense par
   3. si encara queden forats, la penalització puja a PENAL+1 ... PENAL_MAX només dins dels
      forats (± MARGE s); les paraules de l'etapa 2 tenen preferència.
 En àudios nets no s'activa mai (als 38 clips de prova el text no canvia).
+
+Duplicats. Al final, abans de puntuar, es descarta una paraula igual a l'anterior que comença a
+menys de DUPLICAT s: és impossible dir-la dues vegades tan de pressa. Passa quan s'ajunten dues
+descodificacions del rescat («per per» separats 0,04 s) i en els bucles de la descodificació amb
+penalització que no ha aturat rnnt.py. Les repeticions reals («no sé res no sé res») no es toquen.
 """
 import time
 from pathlib import Path
@@ -38,6 +43,7 @@ PENAL = 2.0                     # penalització del blank a l'etapa 1
 PENAL_MAX = 4.0                 # fins on puja a l'etapa 3
 MARGE = 0.2                     # s al voltant del forat a l'etapa 3
 FINESTRES = (1.0, 2.0, 0.5, 3.0)  # s de context a cada costat del forat a l'etapa 2
+DUPLICAT = 0.06                 # s: dues paraules iguals que comencen més a prop són un duplicat
 
 # Fitxers dins de la carpeta de models (els mateixos que baixa la web)
 CONFORMER = "conformer-ca-es"
@@ -60,6 +66,16 @@ def forats(paraules: list[dict], ini: float, fi: float, probs: np.ndarray) -> li
         i0, i1 = int(a / SEG_FINESTRA), int(b / SEG_FINESTRA)
         if float((probs[i0:i1] >= VEU_LLINDAR).sum()) * SEG_FINESTRA >= VEU_FRAC * FORAT:
             res.append((round(a, 2), round(b, 2)))
+    return res
+
+
+def treu_duplicats(paraules: list[dict]) -> list[dict]:
+    """Descarta les paraules iguals a l'anterior que comencen a menys de DUPLICAT s."""
+    res = []
+    for p in paraules:
+        if res and p["text"] == res[-1]["text"] and p["ini"] - res[-1]["ini"] < DUPLICAT:
+            continue
+        res.append(p)
     return res
 
 
@@ -181,6 +197,7 @@ class Motor:
             resultats.append(r)
             if progres:
                 progres(i + 1, len(trossos), r)
+        paraules = treu_duplicats(paraules)
         t1 = time.perf_counter()
         if paraules:
             for p, (w, s) in zip(paraules, self.puntuador.puntua([p["text"] for p in paraules])):

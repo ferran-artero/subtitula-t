@@ -15,7 +15,7 @@ import { llegeixNpy } from "../web/js/motor/npy.js";
 import { Mel } from "../web/js/motor/mel.js";
 import { RNNT } from "../web/js/motor/rnnt.js";
 import { VAD } from "../web/js/motor/vad.js";
-import { Motor, ajunta } from "../web/js/motor/motor.js";
+import { Motor, ajunta, treuDuplicats } from "../web/js/motor/motor.js";
 
 const arg = (nom, def) => { const i = process.argv.indexOf(nom); return i > 0 ? process.argv[i + 1] : def; };
 const ARREL = fileURLToPath(new URL("..", import.meta.url));
@@ -68,6 +68,7 @@ for (const nom of readdirSync(refs).sort()) {
     ajunta(r.paraules, t.paraules);
     r.trossos.push(t);
   }
+  r.paraules = treuDuplicats(r.paraules);          // com motor.transcriu(), abans de puntuar
   const segons = r.trossos.reduce((a, t) => a + t.segons, 0);
   r.temps = { rtf: (segons / (x.length / 16000)).toFixed(2) };
   const trossos = r.trossos.map((t, i) => igual([t.ids, t.trames, t.rescat], [ref.trossos[i]?.ids, ref.trossos[i]?.trames, ref.trossos[i]?.rescat]));
