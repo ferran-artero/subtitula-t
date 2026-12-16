@@ -35,7 +35,7 @@ class ParamsVAD:
     silenci_min: float = 0.30     # s de silenci per a tancar un segment
     veu_min: float = 0.25         # s: segments més curts es descarten
     marge: float = 0.20           # s afegits a cada costat d'un segment
-    max_tros: float = 25.0        # s: el Conformer va bé fins a ~30 s
+    max_tros: float = 25.0        # s: amb 10, 12, 15 i 20 s és pitjor (ARQUITECTURA §10.2)
     ajunta_si_silenci: float = 2.0  # s: ajunta segments si el silenci entre ells és menor
     solap: float = 1.0            # s que s'allarga cada tros per banda en un tall forçat
     extensio: float = 0.5         # s de silenci de context afegits a cada vora d'un tros

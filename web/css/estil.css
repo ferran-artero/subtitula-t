@@ -60,8 +60,9 @@ body[data-estat="inici"] #taller, body:not([data-estat="inici"]) #inici { displa
 .barra { background: var(--barra); color: var(--barra-text, #fff); height: 56px; padding: 0 24px;
          display: flex; align-items: center; justify-content: space-between; }
 .marca { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none;
-         font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
-.marca svg { stroke: none; width: 26px; height: 26px; }
+         font-weight: 600; font-size: 19px; letter-spacing: -.01em; }
+.marca .paraula { font-weight: 750; letter-spacing: -.02em; }
+.marca .ressalt { background: var(--accent); color: #fff; padding: 0 .28em .06em .14em; margin-left: .06em; border-radius: .26em; }
 .barra nav { display: flex; align-items: center; gap: 4px; }
 .icona { width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 10px;
          background: none; color: inherit; cursor: pointer; }
@@ -129,9 +130,9 @@ body[data-estat="inici"] #taller, body:not([data-estat="inici"]) #inici { displa
           display: flex; justify-content: center; align-items: center; min-height: 240px; }
 #video { display: block; max-width: 100%; max-height: calc(100vh - 264px); min-height: 200px; }
 #escena.audio #video { width: 100%; height: 260px; }
-#capa { position: absolute; left: 0; right: 0; bottom: 12%; text-align: center; pointer-events: none; padding: 0 4%; }
-#capa.vertical { bottom: 28%; }
-#escena.audio #capa { bottom: 45%; }
+#capa { position: absolute; left: 0; right: 0; bottom: var(--pos, 12%); text-align: center; pointer-events: none; padding: 0 4%; }
+#capa.vertical { bottom: var(--pos, 28%); }
+#escena.audio #capa { bottom: var(--pos, 45%); }
 #capa span.linia { display: inline; background: rgba(0, 0, 0, .72); color: #fff; padding: .08em .3em;
                    font-size: calc(1em * var(--escala, 1)); line-height: 1.45; font-weight: 600; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 #capa.sense-fons span.linia { background: none; font-weight: 700;
@@ -259,8 +260,60 @@ body[data-estat="fet"] #b-transcriu, body:not([data-estat="fet"]) .baixa { displ
 
 /* ---------------------------------------------------------------- peu, capa de soltar i nota */
 
-footer { padding: 4px 24px 20px; font-size: 12px; color: var(--suau); text-align: center; }
-footer a { color: inherit; }
+footer { padding: 8px 24px 20px; font-size: 12px; color: var(--suau); text-align: center; }
+footer p { margin: 10px 0 0; }
+footer a, footer .enllac { color: inherit; }
+
+/* ---------------------------------------------------------------- privacitat, suport i «Quant a» */
+
+.enllac { background: none; border: 0; padding: 0; color: var(--accent-text); text-decoration: underline;
+          text-underline-offset: 2px; cursor: pointer; font: inherit; }
+.privacitat { display: flex; gap: 14px; align-items: flex-start; text-align: left; max-width: 640px;
+              margin: 32px auto 0; padding: 16px 18px; border-radius: var(--radi); background: var(--accent-clar);
+              color: var(--text2); }
+.privacitat svg { color: var(--accent-text); width: 24px; height: 24px; margin-top: 1px; }
+.privacitat p { margin: 0; }
+.privacitat b { color: var(--text); }
+
+.suport { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 22px; }
+.suport > span:first-child { width: 100%; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.suport a, .suport .logo { display: inline-flex; align-items: center; color: var(--text2); font-weight: 600; text-decoration: none; }
+.suport img { height: 30px; width: auto; display: block; }
+.suport img.fosc, :root[data-tema="fosc"] .suport img.clar { display: none; }
+:root[data-tema="fosc"] .suport img.fosc { display: block; }
+
+dialog { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--vora);
+         border-radius: var(--radi); background: var(--panell); color: var(--text); box-shadow: var(--ombra-menu); }
+dialog::backdrop { background: rgba(17, 17, 17, .45); backdrop-filter: blur(2px); }
+.dialeg { max-height: calc(100dvh - 50px); overflow: auto; padding: 0 28px 28px; }
+.dialeg-cap { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between;
+              padding: 20px 0 10px; background: var(--panell); }
+.dialeg h2 { margin: 0; font-size: 21px; }
+.dialeg h3 { margin: 26px 0 8px; font-size: 15px; scroll-margin-top: 64px; }
+.dialeg p, .dialeg li { color: var(--text2); }
+.dialeg ul { padding-left: 20px; margin: 0; }
+.dialeg li + li { margin-top: 6px; }
+.dialeg a { color: var(--accent-text); }
+.dialeg .suport { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--vora); color: var(--suau); }
+.tanca { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 10px;
+         background: none; color: var(--text2); cursor: pointer; }
+.tanca:hover { background: var(--enfonsat); color: var(--text); }
+.taula { overflow-x: auto; }
+.dialeg table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.dialeg th, .dialeg td { text-align: left; vertical-align: top; padding: 9px 10px 9px 0; border-bottom: 1px solid var(--vora); }
+.dialeg th { font-weight: 600; color: var(--text); }
+.dialeg td:first-child { white-space: nowrap; color: var(--text); }
+.dialeg td:last-child { white-space: nowrap; }
+.cita { font-size: 12.5px; }
+
+/* ---------------------------------------------------------------- lliscadors de la previsualització */
+
+.nota-vista { margin: 4px 0 12px; font-size: 12.5px; color: var(--suau); }
+.lliscador { display: block; margin-bottom: 12px; }
+.lliscador > span { display: flex; justify-content: space-between; font-size: 13px; color: var(--text2); margin-bottom: 4px; }
+.lliscador output { color: var(--text); font-variant-numeric: tabular-nums; }
+.lliscador input[type="range"] { width: 100%; accent-color: var(--accent); }
+.restableix { align-self: end; justify-self: end; }
 
 #solta { position: fixed; inset: 0; z-index: 50; padding: 20px; background: color-mix(in srgb, var(--fons) 88%, transparent);
          backdrop-filter: blur(3px); }

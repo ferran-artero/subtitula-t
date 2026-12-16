@@ -209,7 +209,7 @@ probabilitat de cada finestra es guarda perquè el rescat la torna a fer servir.
 | `veu_min` | 0,25 s | Els segments més curts es descarten |
 | `marge` | 0,20 s | S'afegeix a cada costat; els segments que es toquen es fusionen |
 | `ajunta_si_silenci` | 2,0 s | Dos segments separats per menys s'ajunten, si el total no passa de `max_tros` |
-| `max_tros` | 25 s | Llargada màxima d'un tros per a l'ASR |
+| `max_tros` | 25 s | Llargada màxima d'un tros per a l'ASR. Amb 20, 15, 12 i 10 s és pitjor (secció 10.2) |
 | `solap` | 1,0 s | Solapament entre trossos d'un tall forçat |
 | `extensio` | 0,5 s | Silenci de context a les vores (fins a la meitat del buit amb el veí) |
 
@@ -271,11 +271,14 @@ trama + 1) × 0,04 s. Se salta `<unk>`. Es reparen dos defectes del model:
 
 ### 6.6 Orquestració i rescat de frases perdudes (`motor.js`)
 
-**El problema:** el model es va entrenar amb clips de com a molt 15 s. En trossos llargs o amb
-música, de vegades emet *blank* amb molta seguretat durant segons i es menja frases senceres
-(NeMo original fa el mateix). Exemple diagnosticat: «d'una conversa telefònica» (Daniel Sancho,
-2:00), amb VAD = 1,0 i el *blank* guanyant per 6–27 punts: en el tros de 26,8 s es perd; en una
-finestra de 10 s es recupera amb penalització; en una de 5 s, perfecta.
+**El problema:** amb música o parla seguida, el model de vegades emet *blank* amb molta seguretat
+durant segons i es menja frases senceres (NeMo original fa el mateix). Exemple diagnosticat:
+«d'una conversa telefònica» (Daniel Sancho, 2:00), amb VAD = 1,0 i el *blank* guanyant per 6–27
+punts: en el tros de 26,8 s es perd; en una finestra de 10 s centrada en la frase es recupera amb
+penalització; en una de 5 s, perfecta. **No és la llargada del tros:** amb trossos de 10–20 s
+(sense rescat) la mateixa frase es continua perdent i se'n perden més (secció 10.2). El que decideix
+si el model la sent és el context exacte que l'envolta, i les frases perdudes canvien de lloc
+amb cada partició. Per això el rescat prova diverses finestres al voltant de cada forat.
 
 Un **forat** és un interval dins de la zona pròpia, sense paraules, de ≥ 0,7 s, on ≥ 75 % de les
 finestres del VAD tenen probabilitat ≥ 0,5.
@@ -507,6 +510,7 @@ La recepta es va validar primer en Python contra NeMo, i el port a JS es va fer 
 | Àudio Python: `soundfile` + `soxr` | librosa; tot amb ffmpeg | Idèntic a librosa i més lleuger; amb ffmpeg el WER formatat empitjorava (13,66 → 13,8–14,0 %) |
 | WASM amb tots els nuclis | WebGPU | Exacte i tan ràpid com Python; la WebGPU amb gràfica integrada anava més lenta i al mòbil petava |
 | Mòbil: la meitat dels nuclis | Tots | Galaxy A52s: 8 fils 58 s, **4 fils 30 s**, 2 fils 41 s |
+| `max_tros` 25 s | 20, 15, 12 i 10 s | Daniel amb rescat: WER 6,97 % (25 s) → 6,66 / 7,13 / 7,45 / 7,45 %; WER formatat i F1 de majúscules pitjors amb tots; 1–2 frases perdudes amb 15, 12 i 10 s. Sense rescat: 4 / 7 / 6 / 10 frases perdudes (25 / 20 / 15 / 10 s). Clips idèntics. Escurçar el tros no fa que el rescat s'activi menys, i les vores noves es mengen paraules (amb 10 s, 6 de 10 pèrdues a < 1,5 s d'una vora). `ASR-CAT/codi/exp_trossos.py`, 23/11 |
 
 ### 10.3 Resultats de qualitat (motor de referència)
 
@@ -617,9 +621,9 @@ Les proves (igualtat amb Python, mètriques i banc de proves) s'expliquen a
 - La correcció dels MP4 només està comprovada a Chrome. Cap prova en un iPhone.
 - La sessió es desa a `localStorage` (uns pocs MB): transcripcions molt llargues podrien no cabre-hi.
 
-**Idees de rendiment, per ordre:** trossos més curts (el model es va entrenar amb ≤ 15 s; pot
-reduir l'activació del rescat); abaratir l'etapa 2 del rescat (no exacte: validar amb el WER);
+**Idees de rendiment, per ordre:** abaratir l'etapa 2 del rescat (no exacte: validar amb el WER);
 separar el decoder (LSTM) del *joint*; encoder fp16 amb WebGPU per a equips amb bona gràfica.
+*Provat i descartat:* trossos més curts (10–20 s), que empitjoren la qualitat (secció 10.2).
 
 > **Regla del projecte:** cap canvi no ha d'empitjorar els resultats mesurats. Abans d'adoptar-lo,
 > es comprova amb els 38 clips i els vídeos.

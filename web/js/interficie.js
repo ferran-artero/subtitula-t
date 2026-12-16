@@ -105,21 +105,51 @@ fVideo.addEventListener("change", () => {
 
 // ---------------------------------------------------------------- aspecte de la previsualització
 
-const CLAU_VISTA = "subtitols-ca.vista", vMida = $("#v-mida"), vFons = $("#v-fons");
+const CLAU_VISTA = "subtitols-ca.vista";
+const vMida = $("#v-mida"), vPos = $("#v-pos"), vFons = $("#v-fons");
+// Només és per a la previsualització: no va al fitxer. Si l'usuari no toca la posició, la posa el
+// CSS segons el format (horitzontal, vertical o àudio).
+let posTriada = false;
 function vista() {
   capa.style.setProperty("--escala", vMida.value);
+  if (posTriada) capa.style.setProperty("--pos", `${vPos.value}%`);
+  else capa.style.removeProperty("--pos");
   capa.classList.toggle("sense-fons", vFons.value === "no");
+  $("#v-mida-val").value = `${Math.round(vMida.value * 100)} %`;
+  $("#v-pos-val").value = posTriada ? `${vPos.value} % des de baix` : "automàtica";
+}
+function desaVista() {
+  memoria.desa(CLAU_VISTA, JSON.stringify({ mida: vMida.value, fons: vFons.value, pos: posTriada ? vPos.value : null }));
 }
 try {
   const v = JSON.parse(memoria.llig(CLAU_VISTA) || "{}");
-  if (v.mida) vMida.value = v.mida;
+  if (v.mida) vMida.value = v.mida;              // els valors antics (0.8, 1, 1.25) també valen
   if (v.fons) vFons.value = v.fons;
+  if (v.pos) { vPos.value = v.pos; posTriada = true; }
 } catch { /* dades desades malmeses */ }
-for (const el of [vMida, vFons]) el.addEventListener("change", () => {
-  vista();
-  memoria.desa(CLAU_VISTA, JSON.stringify({ mida: vMida.value, fons: vFons.value }));
+vMida.addEventListener("input", vista);
+vFons.addEventListener("input", vista);
+vPos.addEventListener("input", () => { posTriada = true; vista(); });
+for (const el of [vMida, vPos, vFons]) el.addEventListener("change", desaVista);
+$("#v-restableix").addEventListener("click", () => {
+  vMida.value = "1"; vFons.value = "si"; vPos.value = "12"; posTriada = false;
+  vista(); desaVista();
 });
 vista();
+
+// ---------------------------------------------------------------- «Quant a» i crèdits
+
+document.querySelectorAll("[data-obre]").forEach((b) => b.addEventListener("click", () => {
+  const d = $(`#${b.dataset.obre}`);
+  d.showModal();
+  const seccio = b.dataset.seccio && d.querySelector(`#${b.dataset.seccio}`);
+  if (seccio) seccio.scrollIntoView({ block: "start" });
+  else d.querySelector(".dialeg").scrollTop = 0;
+}));
+document.querySelectorAll("dialog").forEach((d) => {
+  d.querySelector("[data-tanca]")?.addEventListener("click", () => d.close());
+  d.addEventListener("click", (e) => { if (e.target === d) d.close(); });   // clic fora del quadre
+});
 
 // ---------------------------------------------------------------- desplegables
 
